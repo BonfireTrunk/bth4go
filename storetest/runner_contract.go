@@ -753,7 +753,7 @@ func testRunnerLifecycleAndHealth(t *testing.T, cfg RunnerContractConfig) {
 	release := make(chan struct{})
 	var runs atomic.Int32
 
-	r := env.newRunner(bth.WithRunnerLabel("test-runner-1"))
+	r := env.newRunner(bth.WithRunnerLabel("test-runner-1"), bth.WithConcurrency(bth.MustFixedConcurrency(1)))
 	bth.MustRegisterVoid(r.Registry(), tt, func(ctx context.Context, tc *bth.TaskContext) error {
 		if runs.Add(1) == 1 {
 			close(entered)

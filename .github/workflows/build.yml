@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   build:
-    uses: BonfireTrunk/.github/.github/workflows/go-build.yml@96e2b0a666088c279b155515bad74cb5a1d84544
+    uses: BonfireTrunk/.github/.github/workflows/go-build.yml@e7bbbe539570e17033c35e6ee59f64313da86dab
 
   gate:
     runs-on: ubuntu-26.04
