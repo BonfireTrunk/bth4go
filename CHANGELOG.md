@@ -4,7 +4,7 @@ Every release has one section here, titled `## [X.Y.Z] - YYYY-MM-DD`. The
 release workflow publishes that section as the release notes and refuses a
 release without it.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-09
 
 - Initial Go 1.27 port of `bth4j` 5.0.2, schema- and wire-compatible across
   SQLite (schema v2), PostgreSQL (schema v4), Redis/Valkey (schema v8),
