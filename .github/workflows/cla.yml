@@ -1,0 +1,11 @@
+name: cla
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  cla:
+    uses: BonfireTrunk/.github/.github/workflows/cla-check.yml@1aa039d25c921118fc9ccec395241c6878d89a00

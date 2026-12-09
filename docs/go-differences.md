@@ -29,13 +29,13 @@ dashboard. Public APIs follow idiomatic Go 1.27 conventions rather than Java bui
 | Metrics | `bth4j-micrometer` (Micrometer) | `github.com/BonfireTrunk/bth4go/otel` (`package bthotel`, OpenTelemetry Go `metric.Meter`) |
 | SQLite driver | JDBC `DataSource` (e.g. `sqlite-jdbc`) | `database/sql` (`*sql.DB`) with zero production driver imports; tested with `modernc.org/sqlite` |
 | Static dashboard serving | Filesystem directory only | Supports both `adminhttp.WithStaticFS(dashboard.FS())` and `adminhttp.WithStaticDir(dir)` (confined via `os.OpenRoot`) |
-| Module layout | Maven multi-module POM | Root zero-dependency module (`bth`, `spi`, `bthtest`, `storetest`, `adminhttp`, `dashboard`) + nested sub-modules (`sqlite`, `postgres`, `redis`, `otel`) |
+| Module layout | Maven multi-module POM | Single root module `github.com/BonfireTrunk/bth4go` with per-store/adapter packages (`sqlite`, `postgres`, `redis`, `otel`, `adminhttp`, `dashboard`, `bthtest`, `storetest`); Go links only imported packages |
 
 ## Swapping or Co-Running Java (`bth4j`) and Go (`bth4go`) on the Same Store
 
 Because schemas, task state codes (`0..7`), JSON metadata (`headers`, `steps`, `failures`), fixed-delay
 headers (`bth4j.fixed-delay`), overlap keys (`sched:<id>`), pagination cursors (`<epochMillis>:<id>`),
-and schedule `zone` IDs match `bth4j` v5.0.1, you can migrate or run mixed Java + Go fleets against the
+and schedule `zone` IDs match `bth4j` v5.0.2, you can migrate or run mixed Java + Go fleets against the
 exact same SQLite, PostgreSQL, or Redis/Valkey namespace without migrating any rows. Keep these
 application-level details aligned:
 
@@ -43,4 +43,4 @@ application-level details aligned:
 2. **Payload & step result JSON keys**: Match Go `json:"..."` struct tags to your Java record/POJO property names (for example `json:"orderId"`).
 3. **Time zones on schedules**: Use IANA names (`"Asia/Kolkata"`, `"Europe/Berlin"`, `"UTC"`) or ISO offsets (`"Z"`, `"+05:30"`). Go rejects `time.Local` and custom `time.FixedZone` labels that Java's `ZoneId.of` cannot parse.
 4. **Failure detail & error type names**: In `failures[].type`, Java writes Java class names (`java.io.IOException`) while Go writes Go package-qualified error type names; both stores and the dashboard treat `type` as an opaque string.
-5. **Verified by test**: See [sqlite/interop_test.go](../sqlite/interop_test.go) for an end-to-end test that seeds raw `bth4j` v5.0.1 rows (including Java step checkpoints, `state = 7` key retention, `"Z"` / `"+05:30"` cron schedules, and `"bth4j.fixed-delay"` occurrences), runs `bth4go` over them, and validates Go's output against `bth4j` reader formats.
+5. **Verified by test**: See [sqlite/interop_test.go](../sqlite/interop_test.go) for an end-to-end test that seeds raw `bth4j` v5.0.2 rows (including Java step checkpoints, `state = 7` key retention, `"Z"` / `"+05:30"` cron schedules, and `"bth4j.fixed-delay"` occurrences), runs `bth4go` over them, and validates Go's output against `bth4j` reader formats.

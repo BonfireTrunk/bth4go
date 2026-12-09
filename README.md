@@ -13,9 +13,11 @@ overwrite a task.
 - **Admin HTTP `/api/v1`** JSON API and static Vue 3 operator dashboard (`dashboard/` reused as-is and embeddable via `dashboard.FS()`)
 - **OpenTelemetry** metrics matching `bth4j-micrometer` names and attributes (`bth4j.*` default prefix)
 
-## Module and Package Layout
+## Package Layout
 
-| Module / Package | Import Path | External Deps | Purpose |
+All packages live in the single root module `github.com/BonfireTrunk/bth4go`; Go only compiles and links the packages your application imports.
+
+| Package | Import Path | External Deps | Purpose |
 |---|---|---|---|
 | Core (`package bth`) | `github.com/BonfireTrunk/bth4go` | None | Runner, client, admin ops, task types, executors, events |
 | SPI (`package spi`) | `github.com/BonfireTrunk/bth4go/spi` | None | Store interfaces, records, JSON codecs, argument validation |
@@ -132,7 +134,7 @@ adminReg, err := bthotel.BindAdmin(meter, runner.Admin())
 
 ## Verification
 
-Run quality gates in each module (`.`, `./sqlite`, `./postgres`, `./redis`, `./otel`):
+Run quality gates from the repository root:
 
 ```bash
 gofmt -l .
@@ -144,8 +146,8 @@ go test -race -timeout=5m ./...
 Integration suites against live PostgreSQL (`BTH_POSTGRES_URL`) and Redis/Valkey (`BTH_REDIS_ADDR`):
 
 ```bash
-BTH_POSTGRES_URL="postgres://..." go -C postgres test -race -tags=integration -timeout=10m ./...
-BTH_REDIS_ADDR="127.0.0.1:6379" go -C redis test -race -tags=integration -timeout=10m ./...
+BTH_POSTGRES_URL="postgres://..." BTH_REDIS_ADDR="127.0.0.1:6379" \
+  go test -race -tags=integration -timeout=10m ./postgres ./redis
 ```
 
 ## License
