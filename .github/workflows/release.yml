@@ -1,0 +1,19 @@
+name: release
+
+# A release is a pull request squash-merged into the default branch with the
+# title "Release X.Y.Z" and a matching "## [X.Y.Z] - YYYY-MM-DD" section in
+# CHANGELOG.md. The shared workflow checks both, runs tests and go vet, creates
+# the vX.Y.Z tag, publishes the GitHub release and verifies proxy.golang.org.
+# Every other push ends without doing anything.
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: BonfireTrunk/.github/.github/workflows/go-release.yml@96e2b0a666088c279b155515bad74cb5a1d84544

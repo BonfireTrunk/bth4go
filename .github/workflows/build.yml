@@ -1,0 +1,76 @@
+name: build
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    uses: BonfireTrunk/.github/.github/workflows/go-build.yml@96e2b0a666088c279b155515bad74cb5a1d84544
+
+  gate:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_DB: bth_test
+          POSTGRES_USER: bth
+          POSTGRES_PASSWORD: bth
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bth -d bth_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      valkey:
+        image: valkey/valkey:9.2.1-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      BTH_POSTGRES_URL: postgres://bth:bth@127.0.0.1:5432/bth_test?sslmode=disable
+      BTH_REDIS_ADDR: 127.0.0.1:6379
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Check formatting, modernizers, vet and go.mod tidy
+        run: |
+          bad=$(gofmt -l .)
+          test -z "$bad" || { printf '%s\n' "$bad"; exit 1; }
+          go fix -diff ./...
+          go vet ./...
+          go mod tidy
+          test -z "$(git status --porcelain)" || { git status --short; exit 1; }
+
+      - name: Unit and contract tests with race detector
+        run: go test -race -timeout=5m ./...
+
+      - name: PostgreSQL and Valkey integration and fault contracts
+        run: |
+          go test -v -race -tags=integration -timeout=10m ./postgres ./redis 2>&1 | tee "$RUNNER_TEMP/integration.log"
+          if grep -Eq 'BTH_POSTGRES_URL is not set|BTH_REDIS_ADDR is not set' "$RUNNER_TEMP/integration.log"; then
+            echo "::error::Integration contract tests were skipped."
+            exit 1
+          fi
